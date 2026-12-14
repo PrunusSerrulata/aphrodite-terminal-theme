@@ -18,6 +18,21 @@
 export VIRTUAL_ENV_DISABLE_PROMPT=true
 setopt PROMPT_SUBST
 
+# Hostname color
+case "${HOST%%.*}" in
+	raspberrypi)
+		APHRODITE_HOST_COLOR=13
+		;;
+	iZbp12u2b8002ao0wd6z1gZ)
+		APHRODITE_HOST_COLOR=11
+		;;
+	vultr)
+		APHRODITE_HOST_COLOR=10
+		;;
+	*)
+		APHRODITE_HOST_COLOR=12
+		;;
+esac
 
 aphrodite_get_prompt() {
 	if [[ -n "$VIRTUAL_ENV" ]]; then
@@ -26,8 +41,9 @@ aphrodite_get_prompt() {
 
 	echo -n "%F{6}%n"
 	echo -n "%F{8}@"
-	echo -n "%F{12}%m"
-	(( ${+SSH_CONNECTION} )) && echo -n "%F{8}[%F{13}ssh%F{8}]%f"
+	echo -n "%F{${APHRODITE_HOST_COLOR}}%m"
+	#(( ${+SSH_CONNECTION} )) && echo -n "%F{8}[%F{13}ssh%F{8}]%f"
+	(( ${+SSH_CONNECTION} )) && echo -n "%F{8}[%F{13}⇄%F{8}]%f"
 	echo -n "%F{8}:"
 	echo -n "%f%~"
 	echo -n " "
@@ -45,10 +61,27 @@ aphrodite_get_prompt() {
 		echo -n "%F{8} [%D{%H:%M:%S}]%f"
 	fi
 
+	# Right-aligned SSH indicator
+	#if [[ -n "$SSH_CONNECTION" || -n "$SSH_TTY" ]]; then
+	#	local i
+	#	for (( i = 0; i < COLUMNS; ++i )); do
+	#		echo -n '%-2(l. .)'
+	#	done
+	#	echo -n '%-1(l.%F{8}⇄%f.)'
+	#fi
+
 	echo  # new line
 
 	echo -n "%(?.%f.%F{1})"  # if retcode == 0 ? reset : red
-	echo -n "%(!.#.$)%f "  # if is_root_user ? # : $
+	#echo -n "%(!.#.$)%f "  # if is_root_user ? # : $
+	case "$OSTYPE" in
+		darwin*)
+			echo -n '%(!.#.%%)%f '
+			;;
+		*)
+			echo -n '%(!.#.$)%f '
+			;;
+	esac
 }
 
 export PROMPT='$(aphrodite_get_prompt)'
